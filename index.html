@@ -411,6 +411,15 @@ const KEY = "jp2026-selected";
 let selected;
 try { selected = new Set(JSON.parse(localStorage.getItem(KEY)) || PLACES.map(p => p.id)); }
 catch (e) { selected = new Set(PLACES.map(p => p.id)); }
+// Places added after a phone saved its selection start ticked, so new pins always appear.
+const SEEN_KEY = "jp2026-seen";
+try {
+  const raw = localStorage.getItem(SEEN_KEY);
+  const seen = raw ? new Set(JSON.parse(raw))
+    : new Set(PLACES.map(p => p.id).filter(id => !["ochanomizu", "bingosports"].includes(id)));
+  PLACES.forEach(p => { if (!seen.has(p.id)) selected.add(p.id); });
+  localStorage.setItem(SEEN_KEY, JSON.stringify(PLACES.map(p => p.id)));
+} catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify([...selected])); } catch (e) {} }
 
 // ---- Map ----
