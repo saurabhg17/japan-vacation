@@ -17,7 +17,8 @@
   .seg a.segl { text-decoration:none; padding:8px 10px; font-size:14px; font-weight:600; color:var(--muted); display:flex; align-items:center; }
   .seg button { border:0; background:#fff; padding:8px 10px; font-size:14px; font-weight:600; color:var(--muted); }
   .seg button.on { background:var(--ink); color:#fff; }
-  @media (max-width:460px){ .seg a.segl, .seg button { padding:8px 6px; font-size:13px; } }
+  .seg a.segl, .seg button { white-space:nowrap; flex:none; }
+  @media (max-width:460px){ .seg { overflow-x:auto; min-width:0; flex:1 1 auto; scrollbar-width:none; } .seg::-webkit-scrollbar{display:none} .seg a.segl, .seg button { padding:8px 6px; font-size:13px; } }
   #listBtn { margin-left:auto; border:0; background:var(--accent); color:#fff; font-weight:600; font-size:14px; padding:8px 12px; border-radius:8px; }
 
   /* markers */
@@ -70,6 +71,7 @@
     <button data-city="Kyoto" class="on">Kyoto</button>
     <button data-city="Tokyo">Tokyo</button>
     <button data-city="Fuji">Fuji</button>
+    <a class="segl" href="fuji.html">Fuji day</a>
     <a class="segl" href="guide.html">Guide</a>
   <a class="segl" href="plan.html">Plan</a>
   <a class="segl" href="options.html">Options</a>

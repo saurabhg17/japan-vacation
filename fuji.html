@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japan 2026 – Mt Fuji day (Mon 30 Nov)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+ --bg:#faf7f2; --panel:#ffffff; --ink:#1d1b19; --mut:#6d6760; --line:#e2dbd1;
+ --accent:#9c2b2b; --soft:#f3ece2; --ok:#2f6b45; --warn:#9a5b00;
+ --train:#1f5fa8; --walk:#2f6b45; --bus:#b4451f; --taxi:#7a5c00;
+ --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+ --bg:#14130f; --panel:#1d1c18; --ink:#ece7df; --mut:#a09889; --line:#32302a;
+ --accent:#e0705f; --soft:#26231d; --ok:#7fc39a; --warn:#e2a64a;
+ --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font:16px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:inherit}
+.tabs{position:sticky;top:0;z-index:1000;display:flex;align-items:center;height:52px;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg a{text-decoration:none;font:600 14px/1 ui-sans-serif,-apple-system,sans-serif;padding:10px 10px;color:var(--mut);white-space:nowrap}
+.seg a.on{background:var(--ink);color:var(--bg)}
+@media (max-width:460px){.seg a{padding:10px 7px;font-size:13px}}
+#map{height:66vh;min-height:360px;width:100%;border-bottom:1px solid var(--line)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+h1,h2{font-family:ui-serif,Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.01em;margin:0}
+header.top{padding:18px 0 4px}
+.kick{font:600 12px/1 ui-sans-serif,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+header.top h1{font-size:clamp(24px,6vw,34px);line-height:1.15}
+header.top p{color:var(--mut);margin:8px 0 0;font-size:14.5px}
+section{margin:24px 0}
+h2{font-size:21px;margin-bottom:10px}
+.alert{background:var(--soft);border-left:3px solid var(--accent);border-radius:6px;padding:10px 12px;font-size:14.5px}
+.alert b{color:var(--accent)}
+.alert ul{margin:6px 0 0;padding-left:18px}.alert li{margin:0 0 4px}
+ol.stops{list-style:none;margin:0;padding:0}
+ol.stops li{display:grid;grid-template-columns:34px 1fr;gap:10px;margin:0 0 4px}
+.num{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px/30px ui-sans-serif,sans-serif;text-align:center}
+.stop{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);cursor:pointer}
+.stop h3{margin:0;font-size:16px}
+.stop .t{color:var(--accent);font:600 12.5px/1.2 ui-sans-serif,sans-serif;margin-left:6px}
+.stop p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.leg{grid-column:2;display:flex;align-items:center;gap:8px;margin:2px 0 8px 2px;font-size:13.5px;color:var(--mut)}
+.mode{display:inline-block;font:700 11px/1 ui-sans-serif,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:5px 7px;border-radius:5px;color:#fff}
+.m-train{background:var(--train)}.m-walk{background:var(--walk)}.m-bus{background:var(--bus)}.m-taxi{background:var(--taxi)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px/1.2 ui-sans-serif,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);background:var(--soft)}
+tr:last-child td{border-bottom:0}
+.small{color:var(--mut);font-size:13px}
+footer{border-top:1px solid var(--line);margin-top:26px;padding:16px 0 50px;color:var(--mut);font-size:13px}
+/* map widgets */
+.pin{width:30px;height:30px;border-radius:50%;background:#9c2b2b;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);font:700 13px/26px ui-sans-serif,sans-serif;text-align:center}
+.pin.wide{width:44px;border-radius:15px}
+.pin.opt{background:#8a847b}
+.lbl{background:#fff;color:#1d1b19;border-radius:6px;padding:3px 6px;font:600 11.5px/1.2 ui-sans-serif,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.35);border-left:4px solid #555;transform:translate(-50%,-50%);display:inline-block}
+.arrow{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:14px solid #555;transform-origin:50% 50%}
+.legend{background:var(--panel);color:var(--ink);padding:5px 8px;border-radius:8px;font:11px/1.5 ui-sans-serif,sans-serif;box-shadow:var(--shadow);max-width:230px}
+.legend div{display:inline-block;margin-right:9px;white-space:nowrap}
+.legend div.hint{display:block;color:#6d6760}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="tabs"><div class="seg"><a href="./#Kyoto">Kyoto</a><a href="./#Tokyo">Tokyo</a><a href="./#Fuji">Fuji</a><a class="on" href="fuji.html">Fuji day</a><a href="guide.html">Guide</a><a href="plan.html">Plan</a><a href="options.html">Options</a></div></div>
+
+<div id="map"></div>
+
+<div class="wrap">
+<header class="top">
+  <p class="kick">Mon 30 Nov &middot; Bus in, train out</p>
+  <h1>Mt Fuji day at Lake Kawaguchiko</h1>
+  <p>Stops are numbered in visiting order. Arrows show direction, and each label shows how to travel that leg; zoom in to see travel times. The lines are drawn straight between stops, not along the real road or rail route. Tap a stop below to zoom to it.</p>
+</header>
+
+<section>
+<div class="alert">
+<b>Don't get stuck: last services back to Shinjuku</b>
+<ul>
+<li><b>Planned:</b> Fuji Excursion train, Kawaguchiko 16:48 &rarr; Shinjuku 18:48.</li>
+<li><b>Last train:</b> Fuji Excursion, Kawaguchiko 17:41 &rarr; Shinjuku 19:48 (weekdays).</li>
+<li><b>Last bus:</b> Kawaguchiko Station 20:15 &rarr; Busta Shinjuku 22:00.</li>
+<li>Be back at Kawaguchiko Station 20 minutes before your train.</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Route</h2>
+<ol class="stops" id="stops"></ol>
+</section>
+
+<section>
+<h2>If you fall behind</h2>
+<div class="alert" style="border-left-color:var(--warn)">
+<ul>
+<li>If you are more than 30 minutes behind after lunch, <b>skip Oishi Park (5)</b> and go straight to the ropeway (6). You still see Fuji across the lake from the top.</li>
+<li>If a bus is full or the queue is long, <b>take a taxi</b>: there is a rank at Kawaguchiko Station, or use Uber or GO.</li>
+<li>Local trains to Shimoyoshida run only every 20&ndash;30 min. Check the next departure as soon as you arrive at Kawaguchiko.</li>
+<li>Few taxis are around after about 17:00, so finish near the station.</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>Costs and tickets</h2>
+<table>
+<tr><th>Item</th><th>Price</th><th>Where</th></tr>
+<tr><td>Local train Kawaguchiko &harr; Shimoyoshida</td><td>¥310 each way</td><td>Tap your IC card</td></tr>
+<tr><td>Red/Green Line sightseeing bus pass (2-day)</td><td>¥1,300 adult, ¥650 child</td><td>Counter at Kawaguchiko Station</td></tr>
+<tr><td>Panoramic Ropeway, return</td><td>¥1,000 adult, ¥500 child</td><td>Ropeway; open 8:30&ndash;17:00, last descent 17:20</td></tr>
+<tr><td>Ropeway + boat combo</td><td>¥1,700 adult</td><td>Ropeway ticket machines</td></tr>
+<tr><td>Hoto Fudo lunch</td><td>Cash only</td><td>Opposite the station, from 11:00</td></tr>
+</table>
+<p class="small">Red Line bus runs every 15 min, 9:00&ndash;17:45, from stop 1 at Kawaguchiko Station.</p>
+</section>
+
+<section>
+<h2>Taxi phone numbers</h2>
+<table>
+<tr><td>Kawaguchiko Station taxi rank</td><td><a href="tel:+81555721231">+81 555-72-1231</a></td></tr>
+<tr><td>Fujikyu Yamanashi Hire</td><td><a href="tel:+81555221800">+81 555-22-1800</a></td></tr>
+<tr><td>Jusanban Taxis (24 h, near Chureito)</td><td><a href="tel:+81555220013">+81 555-22-0013</a></td></tr>
+</table>
+<p class="small">The English-speaking staff at the Kawaguchiko Station counter can call a taxi for you.</p>
+</section>
+
+<footer>Compiled 29 Nov 2026 from the Fujikyu, JR and operator timetables published for November 2026. Check the times again on the day.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const MODE = {
+  train:{c:"#1f5fa8", t:"Train"}, walk:{c:"#2f6b45", t:"Walk"},
+  bus:{c:"#b4451f", t:"Bus"}, taxi:{c:"#7a5c00", t:"Taxi"}
+};
+
+// Stops in visiting order. "pin" is the label drawn on the map marker.
+const STOPS = [
+  { n:1, pin:"1·8", name:"Kawaguchiko Station", time:"~08:40",
+    ll:[35.49824,138.76884],
+    note:"Arrive by highway bus. Buy the Red/Green bus pass at the counter. Check the next local train to Shimoyoshida." },
+  { n:2, name:"Shimoyoshida Station", time:"~09:10", ll:[35.49770,138.80326],
+    note:"Small station at the foot of Arakurayama. Walk uphill to the shrine." },
+  { n:3, name:"Chureito Pagoda", time:"~09:20", ll:[35.50126,138.80139],
+    note:"398 steps up, or take the gentler zigzag path. The classic pagoda-and-Fuji view. Allow about 75 min, then walk back to Shimoyoshida." },
+  { n:4, name:"Lunch: Hoto Fudo", time:"~11:05", ll:[35.49886,138.76865],
+    note:"Opposite Kawaguchiko Station. Opens 11:00, cash only. Ask for the vegetarian hoto, otherwise the stock is made with beef." },
+  { n:5, name:"Oishi Park", time:"~12:30", ll:[35.52290,138.74575],
+    note:"Fuji across the lake from the north shore. Allow about 60 min. Skip it if you are running late." },
+  { n:6, name:"Mt Fuji Panoramic Ropeway", time:"~14:15", ll:[35.50380,138.77438],
+    note:"3-minute ride up to the Mt Tenjo deck. Allow 45–60 min." },
+  { n:7, name:"Lake cruise (Ensoleille)", time:"~15:15", ll:[35.50375,138.77053],
+    note:"20-minute boat ride from the pier next to the ropeway." },
+  { n:8, name:"Kawaguchiko Station: train home", time:"~16:00", ll:[35.49824,138.76884], hidePin:true,
+    note:"Be here 20 min before your Fuji Excursion. Lawson and a rooftop café are at the station while you wait." }
+];
+
+// Legs between stops. bend: curve sideways (+/-) so overlapping legs stay apart.
+const LEGS = [
+  { from:1, to:2, after:1, mode:"train", text:"Local train 15–20 min, ¥310", bend: 0.18 },
+  { from:2, to:3, after:2, mode:"walk",  text:"Walk 10 min + 398 steps",  bend: 0.25 },
+  { from:3, to:2, after:3, mode:"walk",  text:"Walk back down to Shimoyoshida, 10 min", bend: 0.25, hideLabel:true },
+  { from:2, to:4, after:3, mode:"train", text:"Local train back to Kawaguchiko ~20 min", bend:-0.18 },
+  { from:4, to:5, after:4, mode:"bus",   text:"Red Line bus ~25 min (or taxi ~15 min)", bend: 0.15 },
+  { from:5, to:6, after:5, mode:"bus",   text:"Red Line bus ~20 min, get off at the ropeway", bend:-0.15 },
+  { from:6, to:7, after:6, mode:"walk",  text:"Walk 2 min", bend: 0.4 },
+  { from:7, to:8, after:7, mode:"walk",  text:"Walk 15 min (or taxi 5 min)", bend: 0.25 }
+];
+
+const OPTIONAL = [
+  { name:"Oshino Hakkai (only if you have extra time)", ll:[35.4606,138.8330],
+    note:"Village of clear spring ponds. Separate bus from Kawaguchiko, about 30 min each way." }
+];
+
+const map = L.map("map", { zoomControl:true, scrollWheelZoom:true, zoomSnap:0.5 });
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+const street = L.tileLayer(ESRI + "World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom:19, attribution:"&copy; Esri" }).addTo(map);
+const sat = L.tileLayer(ESRI + "World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom:19, attribution:"&copy; Esri" });
+L.control.layers({ "Street":street, "Satellite":sat }, null, { position:"topright" }).addTo(map);
+
+const byN = Object.fromEntries(STOPS.map(s => [s.n, s]));
+
+// Quadratic Bezier between two lat/lngs, bent sideways by `bend` (fraction of length).
+function curve(a, b, bend, steps=24){
+  const pa = map.project(a, 15), pb = map.project(b, 15);
+  const mx = (pa.x+pb.x)/2, my = (pa.y+pb.y)/2;
+  const dx = pb.x-pa.x, dy = pb.y-pa.y;
+  const cx = mx - dy*bend, cy = my + dx*bend;
+  const pts = [];
+  for (let i=0;i<=steps;i++){
+    const t=i/steps, u=1-t;
+    pts.push(L.point(u*u*pa.x+2*u*t*cx+t*t*pb.x, u*u*pa.y+2*u*t*cy+t*t*pb.y));
+  }
+  return pts;
+}
+
+function drawLegs(){
+  LEGS.forEach(leg => {
+    const a = byN[leg.from].ll, b = byN[leg.to].ll, m = MODE[leg.mode];
+    const pts = curve(a, b, leg.bend);
+    const lls = pts.map(p => map.unproject(p, 15));
+    L.polyline(lls, { color:m.c, weight:4, opacity:.9, dashArray: leg.mode==="walk" ? "6 7" : null }).addTo(map);
+    // arrowhead at ~62% along the curve, rotated to the curve direction
+    const i = Math.round(pts.length*0.62), p0 = pts[i-1], p1 = pts[i];
+    const ang = Math.atan2(p1.y-p0.y, p1.x-p0.x) * 180/Math.PI + 90;
+    L.marker(lls[i], { interactive:false, icon:L.divIcon({ className:"", iconSize:[14,14], iconAnchor:[7,7],
+      html:`<div class="arrow" style="border-bottom-color:${m.c};transform:rotate(${ang}deg)"></div>` }) }).addTo(map);
+    if (!leg.hideLabel){
+      const mid = lls[Math.round(lls.length*0.45)];
+      const mk = (txt) => L.marker(mid, { interactive:false, icon:L.divIcon({ className:"", iconSize:[0,0],
+        html:`<span class="lbl" style="border-left-color:${m.c}">${txt}</span>` }) });
+      shortLabels.addLayer(mk(m.t));
+      longLabels.addLayer(mk(leg.text.split(",")[0]));
+    }
+  });
+}
+
+const markers = {};
+STOPS.forEach(s => {
+  if (s.hidePin) return;
+  const wide = s.pin && s.pin.length > 1;
+  const mk = L.marker(s.ll, { zIndexOffset:1000, icon:L.divIcon({ className:"", iconSize:[wide?44:30,30], iconAnchor:[wide?22:15,15],
+    html:`<div class="pin${wide?" wide":""}">${s.pin||s.n}</div>` }) }).addTo(map)
+    .bindPopup(`<b>${s.pin||s.n}. ${s.name}</b> <span style="color:#9c2b2b">${s.time}</span><br>${s.note}` +
+      (s.n===1 ? `<br><br><b>8. Train home</b> ~16:00<br>${byN[8].note}` : ""));
+  markers[s.n] = mk;
+});
+markers[8] = markers[1];
+OPTIONAL.forEach(o => {
+  L.marker(o.ll, { icon:L.divIcon({ className:"", iconSize:[30,30], iconAnchor:[15,15], html:`<div class="pin opt">+</div>` }) })
+    .addTo(map).bindPopup(`<b>${o.name}</b><br>${o.note}`);
+});
+
+const legend = L.control({ position:"bottomleft" });
+legend.onAdd = () => { const d = L.DomUtil.create("div","legend");
+  d.innerHTML = Object.values(MODE).map(m => `<div><i style="background:${m.c}"></i>${m.t}</div>`).join("") +
+    `<div><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#8a847b;vertical-align:middle;margin-right:5px"></span>Optional</div>` +
+    `<div class="hint">Zoom in for travel times</div>`;
+  return d; };
+legend.addTo(map);
+
+const shortLabels = L.layerGroup(), longLabels = L.layerGroup();
+map.fitBounds(L.latLngBounds(STOPS.map(s => s.ll)).pad(0.18));
+drawLegs();
+// Short mode names when zoomed out; full travel details when zoomed in.
+function syncLabels(){
+  const near = map.getZoom() >= 15;
+  if (near){ map.removeLayer(shortLabels); longLabels.addTo(map); }
+  else { map.removeLayer(longLabels); shortLabels.addTo(map); }
+}
+map.on("zoomend", syncLabels); syncLabels();
+
+// Stop list under the map
+const ol = document.getElementById("stops");
+STOPS.forEach(s => {
+  const li = document.createElement("li");
+  li.innerHTML = `<div class="num">${s.n}</div><div class="stop"><h3>${s.name}<span class="t">${s.time}</span></h3><p>${s.note}</p></div>`;
+  li.querySelector(".stop").onclick = () => { map.setView(s.ll, 16); markers[s.n].openPopup(); window.scrollTo({ top:0, behavior:"smooth" }); };
+  ol.appendChild(li);
+  LEGS.filter(l => l.after === s.n).forEach(l => {
+    const d = document.createElement("li");
+    d.innerHTML = `<div></div><div class="leg"><span class="mode m-${l.mode}">${MODE[l.mode].t}</span>${l.text}</div>`;
+    ol.appendChild(d);
+  });
+});
+</script>
+</body>
+</html>
